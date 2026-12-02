@@ -1,6 +1,6 @@
 # noelconnolly.ie
 
-The website of Cllr Noel Connolly, Kildare County Council. It's a plain static site (HTML, CSS and JavaScript, with no build step) hosted on GitHub Pages.
+The website of Cllr Noel Connolly, Kildare County Council. It's a plain static site (HTML, CSS and JavaScript, with no build step) hosted on GitHub Pages. Live at https://noelconnolly.ie.
 
 | Page | File |
 | --- | --- |
