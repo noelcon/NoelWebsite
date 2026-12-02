@@ -4,7 +4,7 @@ The site is plain HTML, CSS and JavaScript with no build step. There are four jo
 
 1. Switch the contact form on (deploy the CRM endpoint and test it).
 2. Put the site on GitHub Pages (about 10 minutes).
-3. Save the photos from the old site (5 minutes, **before** step 4).
+3. Photos (already done).
 4. Point noelconnolly.ie at the new site (DNS at the .ie registrar, about 15 minutes plus waiting).
 
 If `FORM_ENDPOINT` is ever set to something that isn't an `https://` address, the contact form runs in **preview mode**: it can be filled in end to end, nothing is sent, and the last screen shows what the office would have received.
@@ -83,17 +83,9 @@ The repo includes an empty `.nojekyll` file, so GitHub serves the files exactly 
 
 ---
 
-## 3. Save the photos from the old site (before step 4)
+## 3. Photos
 
-The new pages use local copies of the old site's photos, and fall back to the old addresses until those copies exist. Once the domain moves, the old addresses stop working, so save them first:
-
-| Save this | As this file in the repo |
-| --- | --- |
-| <https://noelconnolly.ie/resources/Noel%20Connolly2.png> | `assets/img/noel-connolly.png` |
-| <https://noelconnolly.ie/resources/Peace%20Commissioner%20%281%29.png.opt556x765o0%2C0s556x765.png> | `assets/img/peace-commissioner.png` |
-| <https://assets.yolacdn.net/template_assets/maddux/resources/maddux_img_23.jpg?timestamp=1517838856028> | `assets/img/kildare.jpg` |
-
-Open each link, right-click the image, choose **Save image as…**, then upload the files to `assets/img/` in GitHub (**Add file → Upload files**). The third one is the old site's background photo from its Yola template. A real photo of Kildare or of Noel would be better, saved under the same name.
+The site uses one picture, `assets/img/banner.png` (the Cllr Noel Connolly banner on the home page), and it's already in the repo. Nothing is loaded from the old site, so there's nothing to save before the domain moves. To change the picture, upload a new file with the same name.
 
 ---
 
