@@ -82,7 +82,7 @@
 
   var AREAS = [
     "Kildare Town", "Newbridge", "Kilcullen", "Rathangan", "Monasterevin", "Suncroft", "Brownstown",
-    "The Curragh", "Cherryville", "Nurney", "Kildangan", "Lackagh", "Milltown", "Athgarvan", "Allen", "Straffan",
+    "The Curragh", "Cherryville", "Nurney", "Kildangan", "Lackagh", "Ellistown", "Milltown", "Athgarvan", "Allen", "Straffan",
     "Kilmeage", "Two Mile House", "Ballysax", "Naas", "Athy", "Clane", "Sallins", "Prosperous",
     "Maynooth", "Celbridge", "Leixlip", "Kilcock", "Castledermot", "Kill", "Johnstown", "Robertstown",
     "Carbury", "Ballymore Eustace", "Outside Co. Kildare",
