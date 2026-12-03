@@ -254,3 +254,7 @@ fieldset.field { border: 0; padding: 0; margin: 0 0 18px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 #form, #success { scroll-margin-top: 16px; }
+
+/* TikTok feed (click to load) */
+.tiktok-feed { margin-top: 48px; max-width: var(--measure); }
+.tiktok-feed .tiktok-embed { margin: 16px 0 0; }
