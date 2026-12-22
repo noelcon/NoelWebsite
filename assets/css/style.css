@@ -259,15 +259,48 @@ fieldset.field { border: 0; padding: 0; margin: 0 0 18px; }
 .tiktok-feed { margin-top: 48px; max-width: var(--measure); }
 .tiktok-feed .tiktok-embed { margin: 16px 0 0; }
 
-/* Recent Activities */
-.activity-list { list-style: none; margin: 32px 0 0; padding: 0; max-width: var(--measure); }
-.activity { border-left: 5px solid var(--brand); background: var(--panel); padding: 20px 24px; margin-bottom: 20px; }
-.activity-personal { border-left-color: var(--accent); }
-.activity h2 { font-size: clamp(1.45rem, 3vw, 1.8rem); text-transform: none; color: var(--brand-dark); margin: 0 0 10px; }
-.activity-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 8px; font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+/* Recent Activities: full-width cards. Phones get edge-to-edge cards and photos;
+   wide screens put the heading beside the text and use the whole page width. */
+.activity-list { list-style: none; margin: 32px 0 0; padding: 0; }
+.activity { border-top: 5px solid var(--brand); background: var(--panel); padding: 28px 32px 30px; margin-bottom: 28px; }
+.activity-personal { border-top-color: var(--accent); }
+.activity h2 { font-size: clamp(1.75rem, 3vw, 2.1rem); text-transform: none; color: var(--brand-dark); margin: 0; }
+.activity-head { margin-bottom: 14px; }
+.activity-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.activity-meta time { margin-right: 4px; }
 .activity .tag { background: var(--paper); border: 1px solid var(--line); padding: 1px 8px; font-size: .85rem; }
-.activity-source { font-size: .95rem; margin: 0; }
+.activity .tag-post { background: var(--brand); border-color: var(--brand); color: #fff; }
+.activity-body p:last-child { margin-bottom: 0; }
+.activity-source { font-size: .95rem; }
 .activity-more { margin-top: 28px; }
+.activity-photos { display: grid; gap: 16px; margin: 0 0 18px; }
+.activity-photo { margin: 0 0 18px; }
+.activity-photos .activity-photo { margin: 0; }
+.activity-photo img { width: 100%; }
+.activity-photo figcaption { font-size: .92rem; line-height: 1.4; color: var(--muted); margin-top: 8px; }
+
+@media (min-width: 600px) {
+  .activity-photos { grid-template-columns: 1fr 1fr; }
+  .activity-photos img { aspect-ratio: 4 / 3; object-fit: cover; }
+}
+@media (min-width: 900px) {
+  .activity { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 44px; }
+  .activity-head { grid-column: 1; grid-row: 1; }
+  .activity > .activity-photo { grid-column: 1; grid-row: 2; margin: 0; }
+  .activity-body { grid-column: 2; grid-row: 1 / span 2; }
+  .activity-gallery .activity-photos { grid-column: 1 / -1; grid-row: 1; margin-bottom: 24px; }
+  .activity-gallery .activity-head { grid-row: 2; }
+  .activity-gallery .activity-body { grid-row: 2; }
+}
+@media (max-width: 599px) {
+  .page-head .wrap { padding-block: 26px 28px; }
+  .page-head p { font-size: 1.1rem; }
+  .section { padding-block: 32px; }
+  .activity-list { margin: 24px -16px 0; }
+  .activity { padding: 20px 16px 24px; margin-bottom: 14px; }
+  .activity-photos, .activity > .activity-photo { margin-inline: -16px; }
+  .activity-photo figcaption { padding-inline: 16px; }
+}
 
 /* Report a derelict home */
 .report-intro { margin-bottom: 28px; }
