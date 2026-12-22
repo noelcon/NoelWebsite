@@ -338,7 +338,11 @@ fieldset.field { border: 0; padding: 0; margin: 0 0 18px; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .file-btn:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 .link-btn { font: inherit; background: none; border: 0; padding: 4px 0; color: var(--danger); text-decoration: underline; cursor: pointer; }
-.map { height: min(60vh, 380px); margin-top: 14px; border: 1px solid #8a948e; background: #dde3df; }
+.map-how { margin: 0 0 10px; }
+.map-wrap { position: relative; margin-bottom: 12px; }
+.map { height: clamp(260px, 50vh, 420px); border: 1px solid #8a948e; background: #dde3df; }
+.map-fallback { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; background: rgba(242, 245, 243, .94); font-weight: 600; z-index: 500; }
+.map-fallback[hidden] { display: none; }
 .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; margin-top: 4px; }
 .checks label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; cursor: pointer; padding: 6px 0; }
 .checks input { accent-color: var(--brand); width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
