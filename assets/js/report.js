@@ -388,9 +388,7 @@
     lines.push("Empty for: " + (v.empty_for || "not sure"));
     lines.push("Updates: " + ({ updates: "yes", no_updates: "no, the person doesn't want updates (contact only if more detail is needed)", anonymous: "none, reported anonymously" })[v.follow_up]);
     if (v.notes) lines.push("", "Notes:", v.notes);
-    lines.push("", photosOn && photos.length
-      ? "Photos: " + photos.length + " sent with this form."
-      : "Photos: not sent with this form. The person was offered an email to mail@ quoting the reference.");
+    if (photosOn && photos.length) lines.push("", "Photos: " + photos.length + " attached.");
     return lines.join("\n").slice(0, MAX_MESSAGE);
   }
 
@@ -523,9 +521,10 @@
     var box = $("#success");
     box.hidden = false;
     $("#success-ref").textContent = ref;
+    $("#ref-keep").hidden = v.follow_up !== "anonymous";
     var reach = { "Email": "by email at " + v.email, "Phone call": "by phone on " + v.phone, "Text message": "by text on " + v.phone };
     $("#success-line").textContent = v.follow_up === "anonymous"
-      ? "You reported this anonymously, so we can't tell you what happens. If you contact us about it later, please quote your reference."
+      ? "We can't tell you what happens next. If you contact us about it later, please quote your reference."
       : v.follow_up === "no_updates"
         ? "You asked not to get updates, so we'll only contact you if we need more detail." + (v.email ? " You may get one email confirming we received your report." : "") + " Please quote your reference if you contact us about it."
         : "We'll be in touch " + (reach[v.contact_method] || "soon") + ". Please quote your reference if you contact us about it.";
@@ -543,8 +542,8 @@
         : "Your photos didn't come through with the report. Please email them using the button below.";
       $("#success-photo-note").hidden = all;
     } else if (photosOn) {
-      // Photos could have gone with the form, so only mention email as an option.
-      $("#success-photo-note").hidden = false;
+      // They could have added photos to the form, so don't push email.
+      $("#success-photo-note").hidden = true;
     }
     if (preview) {
       $("#success-line").textContent = "Preview mode: nothing was sent. Below is what the office would receive.";
