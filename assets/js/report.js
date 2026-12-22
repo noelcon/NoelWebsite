@@ -255,17 +255,19 @@
   // the only free-text field the CRM keeps. The first line becomes the case's
   // subject in the CRM.
   function message(v) {
-    var place = v.address.split("\n")[0] || v.eircode || (pin ? "map pin" : "") || v.area;
-    var lines = ["Derelict home report: " + place.slice(0, 60)];
+    // The CRM's case title is the request type plus this first line (cut at
+    // about 80 characters), and long messages show only their first 280
+    // characters until opened, so the where comes first and short.
+    var where = [v.address.split("\n")[0].trim(), v.area, v.eircode].filter(function (x, i, all) {
+      return x && all.indexOf(x) === i && !(i > 0 && all[0].toLowerCase().indexOf(x.toLowerCase()) >= 0);
+    }).join(", ") || (pin ? "map pin below" : "location not given");
+    if (where.length > 64) where = where.slice(0, 63).replace(/[\s,]+\S*$/, "") + "…";
+    var lines = ["Derelict home: " + where];
     lines.push("Eircode: " + (v.eircode || "not given"));
+    lines.push(pin
+      ? "Map: " + mapLink(pin) + " (pin " + SOURCES[pin.source] + (pin.accuracy ? ", about " + Math.round(pin.accuracy) + " m" : "") + ")"
+      : "Map: no pin");
     lines.push("Address or directions: " + (v.address || "not given"));
-    if (pin) {
-      lines.push("Map pin (" + SOURCES[pin.source] + (pin.accuracy ? ", about " + Math.round(pin.accuracy) + " m" : "") + "): " +
-        round(pin.lat).toFixed(5) + ", " + round(pin.lng).toFixed(5));
-      lines.push("Open the pin: " + mapLink(pin));
-    } else {
-      lines.push("Map pin: none");
-    }
     lines.push("Condition: " + (v.condition.length ? v.condition.join("; ") : "not given"));
     lines.push("Empty for: " + (v.empty_for || "not sure"));
     if (v.notes) lines.push("", "Notes:", v.notes);
