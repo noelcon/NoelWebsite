@@ -326,10 +326,32 @@ fieldset.field { border: 0; padding: 0; margin: 0 0 18px; }
 .photo-note { border-left: 5px solid var(--accent); background: #fffaeb; padding: 12px 16px; margin: 0 0 20px; }
 .photo-note h3 { font-size: 1.3rem; text-transform: uppercase; margin-bottom: 6px; }
 .photo-note .help { font-size: .92rem; color: var(--muted); margin: 0; }
-.report-callout { border-left: 5px solid var(--brand); background: var(--brand-tint); padding: 14px 18px; margin-bottom: 32px; }
-.report-callout h2 { font-size: 1.5rem; margin-bottom: 6px; }
+.report-callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; border-left: 5px solid var(--accent); background: var(--brand-tint); padding: 18px 20px; margin-bottom: 32px; }
+.report-callout h2 { font-size: 1.6rem; margin-bottom: 6px; }
 .report-callout p { margin: 0; }
+.cat-link { display: flex; align-items: center; text-decoration: none; font-weight: 600; color: var(--brand); background: #fffaeb; }
+.cat-link::before { border-color: var(--accent); }
+.cat-link::after { content: "\2192"; margin-left: auto; padding-left: 8px; }
+.cat-link:hover { color: var(--brand-dark); background: #fff3cf; }
+.popular a { color: var(--brand); font-weight: 600; }
+
+/* Home: two quick actions under the title band */
+.band-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .85); }
+.btn-ghost:hover { background: rgba(255, 255, 255, .12); border-color: #fff; color: #fff; }
+.quick-actions { background: var(--panel); border-bottom: 1px solid var(--line); }
+.quick-actions .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-block: 28px; }
+.action-card { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-top: 5px solid var(--brand); padding: 20px 22px; color: var(--ink); text-decoration: none; }
+.action-card + .action-card { border-top-color: var(--accent); }
+.action-card h2 { font-size: 1.7rem; color: var(--brand-dark); margin-bottom: 8px; }
+.action-card p { margin: 0 0 14px; color: var(--muted); }
+.action-go { margin-top: auto; font-family: var(--display); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .04em; color: var(--brand); }
+.action-go::after { content: " \2192"; }
+.action-card:hover { border-color: var(--brand); color: var(--ink); }
+.action-card:hover .action-go { text-decoration: underline; }
 @media (max-width: 720px) {
   .checks { grid-template-columns: 1fr; }
   .pin-actions .btn-small { flex: 1 1 100%; text-align: center; }
+  .quick-actions .wrap { grid-template-columns: 1fr; gap: 14px; padding-block: 20px; }
+  .band-actions .btn, .report-callout .btn { flex: 1 1 100%; text-align: center; }
 }
