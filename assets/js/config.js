@@ -10,6 +10,11 @@ window.SITE_CONFIG = {
   // that isn't an https address puts the form in preview mode: nothing is sent.
   FORM_ENDPOINT: "https://constituency-crm.vercel.app/api/public/website-form",
 
+  // Lets people report a derelict home with no name or contact details. Leave
+  // false until the CRM accepts anonymous reports (it needs a name and an email
+  // or phone today, see noelconnolly-handoff/CRM-ANONYMOUS-REPORT-PROMPT.md).
+  REPORT_ANONYMOUS: false,
+
   // Shown if sending fails, so nobody is left without a way to get in touch.
   FALLBACK_EMAIL: "mail@noelconnolly.ie",
   OFFICE_PHONE: "087 361 1407",

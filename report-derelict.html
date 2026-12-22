@@ -130,7 +130,16 @@
               </div>
 
               <h2 class="sub-h">Your details</h2>
-              <p class="muted">So Noel can tell you what happens. We won't tell the owner who reported it.</p>
+              <fieldset class="field follow-up" data-field="follow_up">
+                <legend>Would you like updates on this report?</legend>
+                <div class="choice-list">
+                  <label><input type="radio" name="follow_up" value="updates" checked> <span><strong>Yes, keep me updated</strong><small>Noel's office will let you know what happens.</small></span></label>
+                  <label><input type="radio" name="follow_up" value="no_updates"> <span><strong>No updates, thanks</strong><small>We still need your name and an email or phone number, but we'll only contact you if we need more detail.</small></span></label>
+                  <label id="anon-choice" hidden><input type="radio" name="follow_up" value="anonymous"> <span><strong>Report anonymously</strong><small>No name or contact details. We won't be able to tell you what happens or ask you anything.</small></span></label>
+                </div>
+              </fieldset>
+              <div id="contact-details">
+              <p class="muted">We never tell the owner who reported it.</p>
               <div class="grid-2">
                 <div class="field">
                   <label for="first_name">First name</label>
@@ -155,7 +164,7 @@
                   <span class="err"></span>
                 </div>
               </div>
-              <fieldset class="field" data-field="contact_method">
+              <fieldset class="field" data-field="contact_method" id="contact-method">
                 <legend>How would you like us to contact you?</legend>
                 <div class="radios">
                   <label><input type="radio" name="contact_method" value="Email"> Email</label>
@@ -164,6 +173,7 @@
                 </div>
                 <span class="err"></span>
               </fieldset>
+              </div>
               <div class="field" data-field="consent">
                 <label class="check">
                   <input type="checkbox" name="consent" id="consent">
