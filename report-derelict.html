@@ -81,19 +81,21 @@
 
               <div class="pin-box" data-field="pin">
                 <h3>Put a pin on the map <span class="opt">(optional)</span></h3>
+                <p class="map-how">Tap the map where the property is. Drag the pin to move it, and pinch or use + and − to zoom.</p>
+                <div class="map-wrap">
+                  <div class="map" id="map" role="application" aria-label="Map of the area. Tap to place a pin on the property."></div>
+                  <p class="map-fallback" id="map-fallback" hidden>The map couldn't load. Please give the Eircode or describe where the property is instead.</p>
+                </div>
                 <p class="pin-status" id="pin-status" role="status">No pin yet.</p>
                 <div class="pin-actions">
                   <button type="button" class="btn btn-outline btn-small" id="use-location">Use where I am now</button>
-                  <button type="button" class="btn btn-outline btn-small" id="show-map">Choose on a map</button>
                   <label class="btn btn-outline btn-small file-btn" for="photo-location">Use a photo's location
                     <input type="file" id="photo-location" accept="image/jpeg,image/*">
                   </label>
                   <button type="button" class="link-btn" id="clear-pin" hidden>Remove pin</button>
                 </div>
-                <p class="help" id="map-note">The map comes from OpenStreetMap and only loads if you press <strong>Choose on a map</strong>. <a href="privacy.html#map">More about this</a>.</p>
-                <p class="help">A photo you choose here stays on your phone: we only read the location saved in it, if there is one. To send photos with your report, add them under Photos further down.</p>
-                <div class="map" id="map" hidden></div>
-                <p class="help" id="map-help" hidden>Tap the map where the property is. Drag the pin to move it.</p>
+                <p class="help">Both buttons move the pin on the map. A photo you choose here stays on your phone: we only read the location saved in it, if there is one. To send photos with your report, add them under Photos further down.</p>
+                <p class="help" id="map-note">Map © OpenStreetMap contributors. The map pictures come from OpenStreetMap. <a href="privacy.html#map">More about this</a>.</p>
               </div>
               <p class="err-topic" id="where-error" role="alert"></p>
 

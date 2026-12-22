@@ -48,15 +48,22 @@
   function mapLink(p) { return "https://www.openstreetmap.org/?mlat=" + round(p.lat) + "&mlon=" + round(p.lng) + "#map=18/" + round(p.lat) + "/" + round(p.lng); }
   var SOURCES = { map: "chosen on the map", device: "from the phone's location", photo: "from a photo's location" };
 
+  var HINTS = {
+    map: "Drag the pin if it isn't quite on the property.",
+    device: "Check it's on the property, and drag it if not.",
+    photo: "Check it's on the property, and drag it if not.",
+  };
+
   function setPin(lat, lng, source, accuracy) {
     pin = { lat: lat, lng: lng, source: source, accuracy: accuracy || null };
-    var text = "Pin " + SOURCES[source] + ": " + round(lat).toFixed(5) + ", " + round(lng).toFixed(5);
+    var text = "Pin " + SOURCES[source];
     if (pin.accuracy) text += " (accurate to about " + Math.round(pin.accuracy) + " m)";
-    text += ".";
+    text += ". " + HINTS[source];
     status(text, false);
     $("#clear-pin").hidden = false;
     setWhereError("");
-    if (map) placeMarker(true);
+    // Zoom in to street level when the pin came from a button.
+    if (map) placeMarker(source !== "map");
   }
 
   function status(text, isError) {
@@ -74,45 +81,45 @@
 
   // Where I am now: the browser's own location, nothing from other companies.
   $("#use-location").addEventListener("click", function () {
-    if (!navigator.geolocation) { status("Your browser can't share your location. Try the map instead.", true); return; }
+    if (!navigator.geolocation) { status("Your browser can't share your location. Tap the map instead.", true); return; }
     status("Finding your location…", false);
     navigator.geolocation.getCurrentPosition(function (pos) {
       setPin(pos.coords.latitude, pos.coords.longitude, "device", pos.coords.accuracy);
     }, function (err) {
       status(err && err.code === 1
-        ? "Location is turned off for this site. You can allow it in your browser settings, or use the map instead."
-        : "We couldn't find your location. Try again outside, or use the map instead.", true);
+        ? "Location is turned off for this site. You can allow it in your browser settings, or tap the map instead."
+        : "We couldn't find your location. Try again outside, or tap the map instead.", true);
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   });
 
-  // The map: Leaflet is stored on this site; only the map pictures come from
-  // OpenStreetMap, and only after the person asks for the map.
-  $("#show-map").addEventListener("click", function () {
+  // The map shows as soon as the page opens. Leaflet is stored on this site;
+  // the map pictures come from OpenStreetMap.
+  function startMap() {
     var box = $("#map");
-    box.hidden = false;
-    $("#map-help").hidden = false;
-    $("#show-map").hidden = true;
     loadLeaflet(function (ok) {
-      if (!ok) { box.hidden = true; $("#show-map").hidden = false; status("The map couldn't load. Please describe where the property is instead.", true); return; }
+      if (!ok) { mapFailed(); return; }
       var L = window.L;
-      map = L.map(box, { scrollWheelZoom: false }).setView(pin ? [pin.lat, pin.lng] : [START.lat, START.lng], pin ? 17 : START.zoom);
-      L.tileLayer(TILES, { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
+      map = L.map(box, { scrollWheelZoom: false, zoomControl: true }).setView(pin ? [pin.lat, pin.lng] : [START.lat, START.lng], pin ? 17 : START.zoom);
+      var tiles = L.tileLayer(TILES, { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
+      var loaded = 0, failed = 0;
+      tiles.on("tileload", function () { loaded++; $("#map-fallback").hidden = true; });
+      tiles.on("tileerror", function () { failed++; if (!loaded && failed >= 4) mapFailed(); });
       map.on("click", function (e) { setPin(e.latlng.lat, e.latlng.lng, "map"); });
       if (pin) placeMarker(false);
-      box.scrollIntoView({ behavior: "smooth", block: "center" });
     });
-  });
+  }
+  function mapFailed() { $("#map-fallback").hidden = false; }
 
-  function placeMarker(pan) {
+  function placeMarker(zoomIn) {
     var L = window.L;
     if (!pin) return;
     if (!marker) {
-      marker = L.marker([pin.lat, pin.lng], { draggable: true, keyboard: true, title: "The property", alt: "Pin for the property" }).addTo(map);
+      marker = L.marker([pin.lat, pin.lng], { draggable: true, autoPan: true, keyboard: true, title: "The property", alt: "Pin for the property" }).addTo(map);
       marker.on("dragend", function () { var p = marker.getLatLng(); setPin(p.lat, p.lng, "map"); });
     } else {
       marker.setLatLng([pin.lat, pin.lng]);
     }
-    if (pan) map.panTo([pin.lat, pin.lng]);
+    if (zoomIn) map.setView([pin.lat, pin.lng], Math.max(map.getZoom(), 17));
   }
 
   var leafletState = null, leafletWaiting = [];
@@ -517,4 +524,5 @@
     }
     box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  startMap();
 })();
