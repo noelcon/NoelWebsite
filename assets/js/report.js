@@ -302,6 +302,21 @@
   }
   function setWhereError(msg) { $("#where-error").textContent = msg || ""; }
 
+  // Updates, no updates, or (once the CRM accepts it, see config.js) anonymous.
+  var anonymousOn = !!CONFIG.REPORT_ANONYMOUS;
+  if (anonymousOn) $("#anon-choice").hidden = false;
+  function followUp() {
+    var v = (form.querySelector('input[name="follow_up"]:checked') || {}).value || "updates";
+    return v === "anonymous" && !anonymousOn ? "updates" : v;
+  }
+  function showFollowUp() {
+    var f = followUp();
+    $("#contact-details").hidden = f === "anonymous";
+    $("#contact-method").hidden = f !== "updates";
+  }
+  $all('input[name="follow_up"]', form).forEach(function (r) { r.addEventListener("change", showFollowUp); });
+  showFollowUp();
+
   function values() {
     return {
       eircode: form.elements.eircode.value.trim() ? normEircode(form.elements.eircode.value) : "",
@@ -314,7 +329,8 @@
       last_name: form.elements.last_name.value.trim(),
       email: form.elements.email.value.trim(),
       phone: form.elements.phone.value.trim(),
-      contact_method: (form.querySelector('input[name="contact_method"]:checked') || {}).value || "",
+      follow_up: followUp(),
+      contact_method: followUp() === "updates" ? (form.querySelector('input[name="contact_method"]:checked') || {}).value || "" : "",
       consent: form.elements.consent.checked ? "Yes" : "No",
     };
   }
@@ -323,12 +339,15 @@
     var v = values(), errors = {};
     if (v.eircode && !EIRCODE_RE.test(v.eircode)) errors.eircode = "That Eircode doesn't look right. It has 7 characters, like R51 X458.";
     var where = !v.eircode && v.address.length < 5 && !pin ? "Please give an Eircode, describe where it is, or put a pin on the map." : "";
-    if (!v.first_name) errors.first_name = "Please enter your first name.";
-    if (!v.last_name) errors.last_name = "Please enter your last name.";
-    if (v.email && !EMAIL_RE.test(v.email)) errors.email = "That email address doesn't look right.";
-    if (v.phone && !phoneOk(v.phone)) errors.phone = "That phone number doesn't look right.";
-    if (!v.email && !v.phone) errors.email = "Please give an email address or phone number.";
-    if (!v.contact_method) errors.contact_method = "Please choose how you'd like us to contact you.";
+    var named = v.follow_up !== "anonymous";
+    if (named && !v.first_name) errors.first_name = "Please enter your first name.";
+    if (named && !v.last_name) errors.last_name = "Please enter your last name.";
+    if (named && v.email && !EMAIL_RE.test(v.email)) errors.email = "That email address doesn't look right.";
+    if (named && v.phone && !phoneOk(v.phone)) errors.phone = "That phone number doesn't look right.";
+    if (named && !v.email && !v.phone) errors.email = v.follow_up === "no_updates"
+      ? "Please give an email address or phone number. We'll only use it if we need more detail."
+      : "Please give an email address or phone number.";
+    if (v.follow_up === "updates" && !v.contact_method) errors.contact_method = "Please choose how you'd like us to contact you.";
     if (v.contact_method === "Email" && !v.email) errors.email = "Please add your email address, as you'd like a reply by email.";
     if ((v.contact_method === "Phone call" || v.contact_method === "Text message") && !v.phone) errors.phone = "Please add your phone number, as you'd like us to phone or text.";
     if (v.consent !== "Yes") errors.consent = "Please confirm we can use your details to follow up this report.";
@@ -367,6 +386,7 @@
     lines.push("Address or directions: " + (v.address || "not given"));
     lines.push("Condition: " + (v.condition.length ? v.condition.join("; ") : "not given"));
     lines.push("Empty for: " + (v.empty_for || "not sure"));
+    lines.push("Updates: " + ({ updates: "yes", no_updates: "no, the person doesn't want updates (contact only if more detail is needed)", anonymous: "none, reported anonymously" })[v.follow_up]);
     if (v.notes) lines.push("", "Notes:", v.notes);
     lines.push("", photosOn && photos.length
       ? "Photos: " + photos.length + " sent with this form."
@@ -378,11 +398,12 @@
     var rows = [
       ["Area", v.area || "Not given"],
       ["Report", message(v)],
+    ].concat(v.follow_up === "anonymous" ? [["You", "Anonymous: no name or contact details"]] : [
       ["Name", v.first_name + " " + v.last_name],
       ["Email", v.email || "Not given"],
       ["Phone", v.phone || "Not given"],
-      ["Contact me by", v.contact_method],
-    ];
+      v.follow_up === "updates" ? ["Contact me by", v.contact_method] : ["Updates", "No updates, thanks"],
+    ]);
     if (photosOn) rows.push(["Photos", photos.length ? photos.length + " attached" : "None"]);
     var dl = $("#review-list");
     dl.innerHTML = "";
@@ -435,11 +456,15 @@
     payload.append("category", CATEGORY);
     payload.append("nature", NATURE);
     payload.append("area", v.area);
-    payload.append("first_name", v.first_name);
-    payload.append("last_name", v.last_name);
-    payload.append("email", v.email);
-    payload.append("phone", v.phone);
+    // Anonymous reports carry no name or contact details at all.
+    var anon = v.follow_up === "anonymous";
+    if (anon) payload.append("anonymous", "yes");
+    payload.append("first_name", anon ? "" : v.first_name);
+    payload.append("last_name", anon ? "" : v.last_name);
+    payload.append("email", anon ? "" : v.email);
+    payload.append("phone", anon ? "" : v.phone);
     payload.append("contact_method", v.contact_method);
+    payload.append("updates", v.follow_up === "updates" ? "yes" : "no");
     payload.append("consent", v.consent);
     payload.append("description", text);
     payload.append("search_text", "Derelict home report form");
@@ -499,7 +524,11 @@
     box.hidden = false;
     $("#success-ref").textContent = ref;
     var reach = { "Email": "by email at " + v.email, "Phone call": "by phone on " + v.phone, "Text message": "by text on " + v.phone };
-    $("#success-line").textContent = "We'll be in touch " + (reach[v.contact_method] || "soon") + ". Please quote your reference if you contact us about it.";
+    $("#success-line").textContent = v.follow_up === "anonymous"
+      ? "You reported this anonymously, so we can't tell you what happens. If you contact us about it later, please quote your reference."
+      : v.follow_up === "no_updates"
+        ? "You asked not to get updates, so we'll only contact you if we need more detail." + (v.email ? " You may get one email confirming we received your report." : "") + " Please quote your reference if you contact us about it."
+        : "We'll be in touch " + (reach[v.contact_method] || "soon") + ". Please quote your reference if you contact us about it.";
     var to = CONFIG.FALLBACK_EMAIL || "mail@noelconnolly.ie";
     var subject = "Photos for derelict home report " + ref;
     var body = "Photos attached for my derelict home report, reference " + ref + ".\n\nWhere: " + (v.eircode || v.address || (pin ? mapLink(pin) : v.area)) + "\n";

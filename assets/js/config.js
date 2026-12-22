@@ -14,6 +14,10 @@ window.SITE_CONFIG = {
   // Needs the CRM's photo upload (constituency-crm PR 18) to be live. Set
   // enabled: false to go back to asking people to email their photos.
   REPORT_PHOTOS: { enabled: true, max: 4, maxEdge: 1600, quality: 0.8 },
+  // Lets people report a derelict home with no name or contact details. Leave
+  // false until the CRM accepts anonymous reports (it needs a name and an email
+  // or phone today, see noelconnolly-handoff/CRM-ANONYMOUS-REPORT-PROMPT.md).
+  REPORT_ANONYMOUS: false,
 
   // Shown if sending fails, so nobody is left without a way to get in touch.
   FALLBACK_EMAIL: "mail@noelconnolly.ie",

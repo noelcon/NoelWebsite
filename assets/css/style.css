@@ -361,6 +361,13 @@ fieldset.field { border: 0; padding: 0; margin: 0 0 18px; }
 .label-like { font-weight: 600; }
 .add-photos { align-self: flex-start; }
 .send-options { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
+.choice-list { display: grid; gap: 8px; margin-top: 6px; }
+.choice-list label { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; cursor: pointer; border: 1px solid var(--line); padding: 12px 14px; background: #fff; }
+.choice-list label[hidden] { display: none; }
+.choice-list label:has(input:checked) { border-color: var(--brand); background: var(--brand-tint); }
+.choice-list input { accent-color: var(--brand); width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
+.choice-list small { display: block; color: var(--muted); font-size: .92rem; margin-top: 2px; }
+#contact-details[hidden], #contact-method[hidden] { display: none; }
 .report-callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; border-left: 5px solid var(--accent); background: var(--brand-tint); padding: 18px 20px; margin-bottom: 32px; }
 .report-callout h2 { font-size: 1.6rem; margin-bottom: 6px; }
 .report-callout p { margin: 0; }
