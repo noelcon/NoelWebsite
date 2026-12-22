@@ -28,6 +28,11 @@
   ];
   var OTHER = CATEGORIES[CATEGORIES.length - 1];
 
+  // Derelict and empty homes have their own form (report-derelict.html), so a
+  // search that sounds like one offers that form first.
+  var DERELICT = { label: "Report a derelict or empty home", href: "report-derelict.html" };
+  var DERELICT_RE = /derel|vacan|abandon|boarded|empty (house|home|propert)|(house|home|propert)\w* (lying )?empty|ruin|eyesore|cpo|compulsory purchase/i;
+
   // Frequently asked questions shown as suggestions. Each points at a topic.
   var FAQS = [
     ["Pothole or damaged road", "roads"],
@@ -219,12 +224,13 @@
   var activeIndex = -1;
   var current = [];
 
-  // Topic tiles
+  // Topic tiles, led by a tile that opens the derelict home report.
   CATEGORIES.forEach(function (c) {
     var b = el("button", { type: "button", class: "cat", "aria-pressed": "false", "data-id": c.id, text: c.name });
     b.addEventListener("click", function () { chooseCategory(c, true); });
     grid.appendChild(b);
   });
+  grid.insertBefore(el("a", { class: "cat cat-link", href: DERELICT.href, text: "Derelict or empty home" }), grid.firstChild);
 
   // Popular questions
   var popular = $("#popular");
@@ -237,6 +243,7 @@
     });
     popular.appendChild(chip);
   });
+  popular.appendChild(el("a", { href: DERELICT.href, text: "Derelict or empty home" }));
 
   // Nature of request and areas
   var natureSel = $("#nature");
@@ -274,6 +281,7 @@
   function renderList(query) {
     var res = search(query);
     current = res.items;
+    if (DERELICT_RE.test(query)) current = [{ type: "link", label: DERELICT.label, href: DERELICT.href }].concat(current.slice(0, 7));
     list.innerHTML = "";
     activeIndex = -1;
     if (!query.trim()) { hideList(); return; }
@@ -284,7 +292,7 @@
       current.forEach(function (it, i) {
         var li = el("li", { role: "option", id: "sugg-" + i, "aria-selected": "false" }, [
           el("span", { class: "label", text: it.label }),
-          el("span", { class: "tag", text: it.type === "faq" ? it.cat.name : "Topic" }),
+          el("span", { class: "tag", text: it.type === "link" ? "Separate form" : it.type === "faq" ? it.cat.name : "Topic" }),
         ]);
         li.addEventListener("mousedown", function (e) { e.preventDefault(); pick(i); });
         list.appendChild(li);
@@ -306,6 +314,7 @@
   }
   function pick(i) {
     var it = current[i];
+    if (it.type === "link") { location.href = it.href; return; }
     if (it.type === "faq") searchInput.value = it.label;
     hideNote();
     chooseCategory(it.cat, true);
@@ -317,6 +326,11 @@
     if (!q.trim()) return;
     var best = search(q).best;
     hideList();
+    if (DERELICT_RE.test(q)) {
+      hideNote();
+      showNote("For a derelict or empty home, please use the <a href=\"" + DERELICT.href + "\">derelict home report</a>. It lets you add the Eircode, a pin on the map and what state it is in.");
+      return;
+    }
     if (best.length && best[0].score >= 0.8 && (!best[1] || best[0].score - best[1].score >= 0.05)) {
       hideNote();
       chooseCategory(best[0].cat, false);
