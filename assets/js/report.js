@@ -201,6 +201,91 @@
     return { lat: lat, lng: lng };
   }
 
+  // ----- Photos to send with the report ----------------------------------
+  // The CRM takes up to 4 JPEG, PNG or WebP photos, as "photos" files in a
+  // multipart post, with at most 4,000,000 bytes for the whole request. Each
+  // photo is redrawn here as a JPEG of at most 1600 px, which also turns iPhone
+  // HEIC photos into JPEG and drops the location and other details saved in
+  // them. Everything is checked before sending, because refused attempts count
+  // towards the CRM's limit of 5 messages an hour.
+  var PHOTOS = CONFIG.REPORT_PHOTOS || {};
+  var MAX_PHOTOS = PHOTOS.max || 4;
+  var MAX_REQUEST = 4000000;
+  var SAFE_REQUEST = MAX_REQUEST - 100000; // room for the form's text and the multipart wrapping
+  var photosOn = !!PHOTOS.enabled && typeof FormData !== "undefined" && !!window.Blob && !!document.createElement("canvas").toBlob;
+  var photos = []; // { name, blob, url, error }
+
+  function mb(bytes) { return bytes < 1000000 ? Math.max(1, Math.round(bytes / 1000)) + " KB" : (bytes / 1000000).toFixed(1).replace(/\.0$/, "") + " MB"; }
+  function photoBytes() { return photos.reduce(function (n, p) { return n + p.blob.size; }, 0); }
+
+  if (photosOn) {
+    $("#photo-field").hidden = false;
+    $("#photo-max").textContent = String(MAX_PHOTOS);
+    $("#review-photo-note").hidden = true;
+    $("#photos").addEventListener("change", function (e) {
+      var files = Array.prototype.slice.call(e.target.files || []);
+      e.target.value = "";
+      photoError("");
+      var room = MAX_PHOTOS - photos.length;
+      if (files.length > room) photoError("You can add up to " + MAX_PHOTOS + " photos." + (room > 0 ? " We've added the first " + room + "." : ""));
+      files.slice(0, Math.max(room, 0)).forEach(function (f) {
+        shrink(f, function (blob) {
+          if (!blob) {
+            photoError(/hei[cf]/i.test(f.type + f.name)
+              ? "This phone's browser can't open " + f.name + " (a HEIC photo). Please choose it again from the Photos app, or set the camera to \"Most Compatible\" in Settings > Camera > Formats."
+              : "We couldn't open " + f.name + ". Please choose a JPEG or PNG photo.");
+            return;
+          }
+          if (photos.length >= MAX_PHOTOS) return;
+          photos.push({ name: (f.name.replace(/\.[^.]+$/, "") || "photo") + ".jpg", blob: blob, url: URL.createObjectURL(blob), error: "" });
+          renderPhotos();
+        });
+      });
+    });
+  }
+
+  function photoError(msg) { $("#photo-error").textContent = msg || ""; }
+
+  // Redraw at most maxEdge pixels on the longest side as a JPEG.
+  function shrink(file, cb) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var edge = PHOTOS.maxEdge || 1600, scale = Math.min(1, edge / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; // a see-through PNG gets a white background
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function (b) { cb(b && b.size ? b : null); }, "image/jpeg", PHOTOS.quality || 0.8);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  }
+
+  function renderPhotos() {
+    var ul = $("#photo-list");
+    ul.innerHTML = "";
+    photos.forEach(function (p, i) {
+      var li = document.createElement("li");
+      if (p.error) li.className = "bad";
+      var im = document.createElement("img"); im.src = p.url; im.alt = "Photo " + (i + 1) + " of the property";
+      li.appendChild(im);
+      var size = document.createElement("span"); size.className = "photo-size"; size.textContent = mb(p.blob.size);
+      li.appendChild(size);
+      if (p.error) { var er = document.createElement("span"); er.className = "photo-err"; er.textContent = p.error; li.appendChild(er); }
+      var rm = document.createElement("button"); rm.type = "button"; rm.className = "link-btn"; rm.textContent = "Remove";
+      rm.setAttribute("aria-label", "Remove photo " + (i + 1));
+      rm.addEventListener("click", function () { URL.revokeObjectURL(p.url); photos.splice(i, 1); photoError(""); renderPhotos(); });
+      li.appendChild(rm);
+      ul.appendChild(li);
+    });
+    if (photoBytes() > SAFE_REQUEST) photoError("These photos add up to " + mb(photoBytes()) + ", over the 4 MB the form can send. Please remove one.");
+  }
+
   // ----- Checking ---------------------------------------------------------
   function phoneOk(p) { var d = p.replace(/[^\d]/g, ""); return d.length >= 7 && d.length <= 15 && /^[+\d\s().-]+$/.test(p); }
   function normEircode(v) {
@@ -267,6 +352,11 @@
     if ((v.contact_method === "Phone call" || v.contact_method === "Text message") && !v.phone) errors.phone = "Please add your phone number, as you'd like us to phone or text.";
     if (v.consent !== "Yes") errors.consent = "Please confirm we can use your details to follow up this report.";
     ["eircode", "first_name", "last_name", "email", "phone", "contact_method", "consent"].forEach(function (k) { setErr(k, errors[k]); });
+    if (photosOn) {
+      if (photos.some(function (p) { return p.error; })) errors.photos = "Please remove the photo marked in red, or choose a different one.";
+      else if (photoBytes() > SAFE_REQUEST) errors.photos = "These photos add up to " + mb(photoBytes()) + ", over the 4 MB the form can send. Please remove one.";
+      photoError(errors.photos);
+    }
     setWhereError(where);
     return { ok: !Object.keys(errors).length && !where, values: v };
   }
@@ -298,7 +388,7 @@
     lines.push("Empty for: " + (v.empty_for || "not sure"));
     lines.push("Updates: " + ({ updates: "yes", no_updates: "no, the person doesn't want updates (contact only if more detail is needed)", anonymous: "none, reported anonymously" })[v.follow_up]);
     if (v.notes) lines.push("", "Notes:", v.notes);
-    lines.push("", "Photos: not sent with this form. The person was offered an email to mail@ quoting the reference.");
+    if (photosOn && photos.length) lines.push("", "Photos: " + photos.length + " attached.");
     return lines.join("\n").slice(0, MAX_MESSAGE);
   }
 
@@ -312,6 +402,7 @@
       ["Phone", v.phone || "Not given"],
       v.follow_up === "updates" ? ["Contact me by", v.contact_method] : ["Updates", "No updates, thanks"],
     ]);
+    if (photosOn) rows.push(["Photos", photos.length ? photos.length + " attached" : "None"]);
     var dl = $("#review-list");
     dl.innerHTML = "";
     rows.forEach(function (r) {
@@ -329,7 +420,7 @@
   $("#to-review").addEventListener("click", function () {
     var r = validate();
     if (!r.ok) {
-      var first = form.querySelector(".field.invalid input, .field.invalid textarea") || ($("#where-error").textContent ? form.elements.eircode : null);
+      var first = form.querySelector(".field.invalid input, .field.invalid textarea") || ($("#where-error").textContent ? form.elements.eircode : null) || ($("#photo-error").textContent ? $("#photos") : null);
       if (first) first.focus();
       return;
     }
@@ -354,11 +445,12 @@
 
     var text = message(v);
     if (previewMode) {
-      setTimeout(function () { done("WEB-PREVIEW", v, text, true); }, 400);
+      setTimeout(function () { done("WEB-PREVIEW", v, text, true, 0, 0); }, 400);
       return;
     }
 
-    var payload = new URLSearchParams();
+    var sending = photosOn ? photos.slice() : [];
+    var payload = sending.length ? new FormData() : new URLSearchParams();
     payload.append("category", CATEGORY);
     payload.append("nature", NATURE);
     payload.append("area", v.area);
@@ -377,33 +469,62 @@
     payload.append("website", form.elements.website.value); // spam trap
     payload.append("elapsed_ms", String(Date.now() - startedAt));
     payload.append("page", location.href);
+    sending.forEach(function (p) { payload.append("photos", p.blob, p.name); });
 
-    // The CRM answers {ok, ref} or {ok: false, error}; its error text is written for the person.
+    // The CRM answers {ok: true, ref, photosSaved} or {ok: false, error,
+    // rejectedPhotos?}; its error text is written for the person. Anything that
+    // isn't JSON (such as the host refusing a request that is too big) is a failure.
+    var status = 0;
     fetch(endpoint, { method: "POST", body: payload })
-      .then(function (res) { return res.json().catch(function () { return null; }); })
+      .then(function (res) { status = res.status; return res.json().catch(function () { return null; }); })
       .then(function (data) {
-        if (data && data.ok && data.ref) { done(data.ref, v, text, false); return; }
-        failed(data && data.error);
+        if (data && data.ok && data.ref) { done(data.ref, v, text, false, sending.length, data.photosSaved); return; }
+        if (data && data.rejectedPhotos && data.rejectedPhotos.length) {
+          data.rejectedPhotos.forEach(function (r) { var p = sending[r.index]; if (p) p.error = r.error; });
+          renderPhotos();
+        }
+        if (!data && status === 413) {
+          failed("Those photos are too big to send together. Please remove one and try again.", true);
+          return;
+        }
+        failed(data && data.error, sending.length > 0 && !!data);
       })
-      .catch(function () { failed(null); });
+      .catch(function () { failed(null, false); });
 
-    function failed(msg) {
+    function failed(msg, photosMayBeTheProblem) {
       btn.disabled = false;
       btn.textContent = "Send report";
       errBox.textContent = (msg || "Sorry, your report couldn't be sent. Please check your connection and try again.") +
-        " You can also email " + CONFIG.FALLBACK_EMAIL + " or phone " + CONFIG.OFFICE_PHONE + ".";
+        " Nothing has been sent yet. You can also email " + CONFIG.FALLBACK_EMAIL + " or phone " + CONFIG.OFFICE_PHONE + ".";
+      if (photosMayBeTheProblem) {
+        var p = document.createElement("p");
+        p.className = "send-options";
+        var edit = document.createElement("button"); edit.type = "button"; edit.className = "btn btn-outline btn-small"; edit.textContent = "Change photos";
+        edit.addEventListener("click", function () { goTo(1); $("#photo-field").scrollIntoView({ block: "center" }); });
+        var without = document.createElement("button"); without.type = "button"; without.className = "btn btn-small"; without.textContent = "Send without photos";
+        without.addEventListener("click", function () {
+          photos.forEach(function (x) { URL.revokeObjectURL(x.url); });
+          photos = []; renderPhotos();
+          renderReview(values());
+          errBox.hidden = true;
+          form.requestSubmit ? form.requestSubmit() : $("#send").click();
+        });
+        p.appendChild(edit); p.appendChild(without);
+        errBox.appendChild(p);
+      }
       errBox.hidden = false;
     }
   });
 
-  function done(ref, v, text, preview) {
+  function done(ref, v, text, preview, photosSent, photosSaved) {
     $all(".form-step", form).forEach(function (s) { s.hidden = true; });
     var box = $("#success");
     box.hidden = false;
     $("#success-ref").textContent = ref;
+    $("#ref-keep").hidden = v.follow_up !== "anonymous";
     var reach = { "Email": "by email at " + v.email, "Phone call": "by phone on " + v.phone, "Text message": "by text on " + v.phone };
     $("#success-line").textContent = v.follow_up === "anonymous"
-      ? "You reported this anonymously, so we can't tell you what happens. If you contact us about it later, please quote your reference."
+      ? "We can't tell you what happens next. If you contact us about it later, please quote your reference."
       : v.follow_up === "no_updates"
         ? "You asked not to get updates, so we'll only contact you if we need more detail." + (v.email ? " You may get one email confirming we received your report." : "") + " Please quote your reference if you contact us about it."
         : "We'll be in touch " + (reach[v.contact_method] || "soon") + ". Please quote your reference if you contact us about it.";
@@ -411,6 +532,19 @@
     var subject = "Photos for derelict home report " + ref;
     var body = "Photos attached for my derelict home report, reference " + ref + ".\n\nWhere: " + (v.eircode || v.address || (pin ? mapLink(pin) : v.area)) + "\n";
     $("#photo-mail").href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    // Say the photos arrived only when the CRM saved every one of them.
+    var line = $("#photos-sent-line");
+    if (photosSent) {
+      var all = photosSaved === photosSent;
+      line.hidden = false;
+      line.textContent = all
+        ? (photosSent === 1 ? "Your photo was" : "Your " + photosSent + " photos were") + " received with the report."
+        : "Your photos didn't come through with the report. Please email them using the button below.";
+      $("#success-photo-note").hidden = all;
+    } else if (photosOn) {
+      // They could have added photos to the form, so don't push email.
+      $("#success-photo-note").hidden = true;
+    }
     if (preview) {
       $("#success-line").textContent = "Preview mode: nothing was sent. Below is what the office would receive.";
       $("#preview-mail").hidden = false;
