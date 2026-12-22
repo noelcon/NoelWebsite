@@ -91,7 +91,7 @@
                   <button type="button" class="link-btn" id="clear-pin" hidden>Remove pin</button>
                 </div>
                 <p class="help" id="map-note">The map comes from OpenStreetMap and only loads if you press <strong>Choose on a map</strong>. <a href="privacy.html#map">More about this</a>.</p>
-                <p class="help">A photo you choose here stays on your phone: we only read the location saved in it, if there is one. To send us photos, see the next step.</p>
+                <p class="help">A photo you choose here stays on your phone: we only read the location saved in it, if there is one. To send photos with your report, add them under Photos further down.</p>
                 <div class="map" id="map" hidden></div>
                 <p class="help" id="map-help" hidden>Tap the map where the property is. Drag the pin to move it.</p>
               </div>
@@ -125,6 +125,16 @@
                 <label for="notes">Anything else? <span class="opt">(optional)</span></label>
                 <textarea id="notes" name="notes" maxlength="1500" placeholder="For example: who owns it if you know, any danger to the public, or if it has been reported before"></textarea>
                 <span class="counter" id="notes-count">0 / 1500</span>
+              </div>
+
+              <div class="field photo-field" id="photo-field" hidden>
+                <span class="label-like" id="photos-label">Photos <span class="opt">(optional, up to <span id="photo-max">4</span>)</span></span>
+                <label class="btn btn-outline btn-small file-btn add-photos" for="photos">Add photos
+                  <input id="photos" type="file" accept="image/*" multiple aria-describedby="photos-label photos-help">
+                </label>
+                <span class="help" id="photos-help">Take them from the street. Please avoid other people's faces, car registrations and the inside of someone else's home. Photos are made smaller on your phone before sending, and their saved location and other hidden details are removed.</span>
+                <ul class="photo-list" id="photo-list"></ul>
+                <span class="err" id="photo-error"></span>
               </div>
 
               <h2 class="sub-h">Your details</h2>
@@ -181,7 +191,7 @@
               <h2>Check and send</h2>
               <p>This is exactly what the office will receive.</p>
               <dl class="review" id="review-list"></dl>
-              <div class="photo-note">
+              <div class="photo-note" id="review-photo-note">
                 <h3>Photos</h3>
                 <p>This form can't carry photos yet. Once you've sent it, you'll get a reference number and a button to email your photos to the office with that reference.</p>
               </div>
@@ -197,9 +207,10 @@
             <h2>Thank you, your report has been sent</h2>
             <p>Your reference is <span class="ref" id="success-ref"></span></p>
             <p id="success-line"></p>
-            <div class="photo-note">
+            <p id="photos-sent-line" hidden></p>
+            <div class="photo-note" id="success-photo-note">
               <h3>Send your photos</h3>
-              <p>Photos help the council see the problem. Press the button to open an email to the office with your reference filled in, then attach your photos and send it.</p>
+              <p>If you have photos you didn't add to the form, press the button to open an email to the office with your reference filled in, then attach your photos and send it.</p>
               <p><a class="btn" id="photo-mail" href="mailto:mail@noelconnolly.ie">Email photos</a></p>
               <p class="help">Or send them to <a href="mailto:mail@noelconnolly.ie">mail@noelconnolly.ie</a> and put the reference in the subject.</p>
             </div>

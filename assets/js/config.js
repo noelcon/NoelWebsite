@@ -10,6 +10,11 @@ window.SITE_CONFIG = {
   // that isn't an https address puts the form in preview mode: nothing is sent.
   FORM_ENDPOINT: "https://constituency-crm.vercel.app/api/public/website-form",
 
+  // Photos on the derelict home report, sent to FORM_ENDPOINT with the report.
+  // Needs the CRM's photo upload (constituency-crm PR 18) to be live. Set
+  // enabled: false to go back to asking people to email their photos.
+  REPORT_PHOTOS: { enabled: true, max: 4, maxEdge: 1600, quality: 0.8 },
+
   // Shown if sending fails, so nobody is left without a way to get in touch.
   FALLBACK_EMAIL: "mail@noelconnolly.ie",
   OFFICE_PHONE: "087 361 1407",
