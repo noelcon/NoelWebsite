@@ -12,7 +12,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <div class="strip">
+  <div class="strip" role="region" aria-label="Phone and email">
     <div class="wrap">
       <a href="tel:+353873611407">087 361 1407</a>
       <a href="mailto:mail@noelconnolly.ie">mail@noelconnolly.ie</a>
@@ -41,27 +41,28 @@
     </section>
     <section class="section">
       <div class="wrap prose">
-        <p class="note"><strong>Draft for review.</strong> Please check this matches how the office actually works before the site goes live. Last updated 22 December 2026.</p>
+        <p class="muted">Last updated 22 December 2026.</p>
 
         <h2>Who we are</h2>
         <p>Cllr Noel Connolly, Kildare County Council, is responsible for the information you send through this website (the "data controller"). Office: 4 Market Square, Kildare, R51 X458, Ireland. Phone <a href="tel:+353873611407">087 361 1407</a>, email <a href="mailto:mail@noelconnolly.ie">mail@noelconnolly.ie</a>.</p>
 
         <h2>What we collect</h2>
-        <p>Only what you type into the contact form: your name, area, email address, phone number, how you'd like to be contacted, the topic you chose, what you searched for, and your message. We don't collect anything else about you through this website.</p>
+        <p>Only what you type into our forms. From the contact form, that is your name, area, email address, phone number, how you'd like to be contacted, the topic you chose, what you searched for, and your message. We don't collect anything else about you through this website: no analytics, no tracking and no record of the pages you visit.</p>
         <p>If you use the <a href="report-derelict.html">derelict home report</a>, we also receive what you tell us about the property: its Eircode, address or directions, its condition, and the map position if you add a pin. If you press <strong>Use where I am now</strong>, your browser asks your permission and then gives the page your location, which becomes the pin you send; it isn't recorded otherwise. If you choose <strong>Use a photo's location</strong>, the page reads the location saved in the photo on your phone; the photo itself is not sent anywhere. Photos you email to us are kept with your report, under the same rules as your other messages.</p>
 
         <h2>Why we use it, and the legal basis</h2>
         <p>We use your details only to deal with your query: to reply to you, keep a record of what we've done, and, where you ask us to, raise the matter with the council, a government department or another public body.</p>
-        <p>The legal basis is section 40 of the Data Protection Act 2018, which allows an elected representative to process your information, including sensitive information such as health details, when you ask for help. Please only include sensitive details if we need them to help you.</p>
+        <p>The legal basis is section 40 of the Data Protection Act 2018 (with Articles 6 and 9 of the GDPR), which allows an elected representative to process your information, including sensitive information such as health details, when you ask for help. Please only include sensitive details if we need them to help you.</p>
         <p><strong>Campaign messages</strong> (for example offering to volunteer) are not casework. We use them only with your consent, keep them separately, and you can withdraw consent at any time.</p>
-        <p>We will not add you to a newsletter or mailing list unless you ask us to.</p>
+        <p>We will not add you to a newsletter or mailing list unless you ask us to. We don't sell your information, and we don't use it to make automated decisions about you.</p>
+        <p>If you email or phone the office instead of using a form, we treat what you tell us the same way, under the same rules.</p>
 
         <h2>Who sees it</h2>
         <ul>
           <li>Noel and the people working in his office, who are bound by confidentiality.</li>
           <li>The public body responsible for your issue, if you ask us to raise it with them.</li>
-          <li>Our IT providers, who act only on our instructions. The contact form sends your message straight to the office's casework system, which is run on Vercel (the application) and Supabase (the database), with the data held in the EU. If the office ever has to fall back to receiving form messages by email, Google delivers them; Google may process data outside the EU, under the safeguards EU law requires.</li>
-          <li>GitHub, which hosts this website. Like any web host, it records visitors' IP addresses in its server logs for security.</li>
+          <li>Our IT providers, who act only on our instructions. The forms send your message straight to the office's casework system, which is run on Vercel (the application) and Supabase (the database), with the data held in the EU. Our email provider holds emails you send to us and the confirmation emails we send you.</li>
+          <li>GitHub, which hosts this website. Like any web host, it records visitors' IP addresses in its server logs for security. GitHub is a US company; it protects data sent to the US under the EU-US Data Privacy Framework.</li>
         </ul>
 
         <h2>How long we keep it</h2>
@@ -75,14 +76,21 @@
         </ul>
         <p>When a query is deleted we keep only an anonymous count (the month, topic, area and how long we took to reply) so we can see what issues matter locally. It can't be used to identify you.</p>
 
+        <h2 id="photos-on-site">People in photos on this website</h2>
+        <p>The <a href="activities.html">Recent Activities</a> page has photos from Noel's work, which can show other people. If you're in one and would like it taken down or your name removed, contact the office and we'll do it.</p>
+
         <h2>Your rights</h2>
-        <p>You can ask for a copy of the information we hold about you, ask us to correct or delete it, ask us to stop using it, or withdraw your consent where we rely on it. Contact the office using the details above. We'll reply within one month.</p>
+        <p>You can ask for a copy of the information we hold about you, ask us to correct or delete it, ask us to limit how we use it or object to it, ask for a copy to take elsewhere, or withdraw your consent where we rely on it. Contact the office using the details above. We'll reply within one month.</p>
         <p>If you're unhappy with how we've handled your information, you can complain to the Data Protection Commission, 21 Fitzwilliam Square South, Dublin 2, D02 RD28, or at <a href="https://www.dataprotection.ie" target="_blank" rel="noopener">dataprotection.ie</a>.</p>
 
         <h2 id="cookies">Cookies</h2>
         <p>This website does not set cookies or use analytics or tracking. Its fonts are stored on the site itself, and the office map is a link to Google Maps rather than an embedded map, so nothing is loaded from other companies while you browse. There are two exceptions: the map on the derelict home report, and TikTok videos if you ask for them.</p>
         <p id="map"><strong>The map on the derelict home report.</strong> When you open the <a href="report-derelict.html">derelict home report</a>, it shows a map so you can put a pin on the property. The map pictures come from the OpenStreetMap Foundation's servers, which see your IP address and which part of the map you are looking at, as any website you visit would. See the <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">OpenStreetMap privacy policy</a>. The pin you place is sent only to Noel's office, and only if you send the report.</p>
-        <p><strong>TikTok videos on the Social page.</strong> They only load if you press <strong>Show TikTok videos</strong>, and TikTok may then set its own cookies under <a href="https://www.tiktok.com/legal/page/eea/privacy-policy/en" rel="noopener" target="_blank">TikTok's privacy policy</a>.</p>
+        <p><strong>TikTok videos on the Social page.</strong> They only load if you press <strong>Show TikTok videos</strong>. TikTok then receives your IP address and may set its own cookies and send data outside the EU, under <a href="https://www.tiktok.com/legal/page/eea/privacy-policy/en" rel="noopener" target="_blank">TikTok's privacy policy</a>.</p>
+        <p>Links to other websites, such as news reports and Noel's social media pages, open those sites, and their own privacy policies apply there.</p>
+
+        <h2>Changes to this notice</h2>
+        <p>If we change how we use your information, we'll update this page and the date at the top.</p>
       </div>
     </section>
   </main>
