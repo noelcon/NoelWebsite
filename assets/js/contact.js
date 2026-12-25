@@ -6,12 +6,13 @@
   var CONFIG = window.SITE_CONFIG || {};
 
   // ----- Topics -----------------------------------------------------------
-  // `keywords` power the search. Add words people actually use.
+  // `keywords` power the search. Add words people actually use. A topic with
+  // an `href` has its own form: its tile, suggestions and FAQs open that page.
   var CATEGORIES = [
     { id: "housing", name: "Housing Query", keywords: ["housing", "house", "home", "council house", "social housing", "housing list", "waiting list", "hap", "rent", "rental", "tenancy", "landlord", "eviction", "homeless", "homelessness", "rent supplement", "rent arrears", "mortgage", "repairs", "council repairs", "transfer", "rta", "rtb", "mould", "damp", "apartment", "accommodation"] },
     { id: "planning", name: "Planning Query", keywords: ["planning", "planning permission", "planning application", "objection", "observation", "extension", "development", "zoning", "building", "enforcement", "unauthorised", "retention", "an bord pleanala", "permission"] },
     { id: "roads", name: "Road Repair Query", keywords: ["road", "roads", "pothole", "potholes", "footpath", "path", "pavement", "resurfacing", "road repair", "traffic", "speed", "speeding", "ramps", "signage", "street", "drain", "gully", "flooding", "verge", "hedge cutting", "yellow box", "parking", "speed bumps"] },
-    { id: "peace", name: "Peace Commissioner Query", keywords: ["peace commissioner", "sign", "signature", "signing", "witness", "certify", "certified copy", "documents signed", "statutory declaration", "form signed", "passport form", "susi form", "commissioner", "stamp"] },
+    { id: "peace", name: "Peace Commissioner Query", href: "peace-commissioner.html", tile: "Peace Commissioner", label: "Peace Commissioner: get documents signed", keywords: ["peace commissioner", "sign", "signature", "signing", "witness", "certify", "certified copy", "documents signed", "statutory declaration", "form signed", "passport form", "susi form", "commissioner", "stamp"] },
     { id: "medical-card", name: "Medical Card Query", keywords: ["medical card", "gp visit card", "gp card", "medical card renewal", "medical card application", "drugs payment scheme", "dps", "prescription"] },
     { id: "health", name: "Health Query", keywords: ["health", "hospital", "hse", "waiting list", "appointment", "operation", "surgery", "consultant", "mental health", "camhs", "doctor", "gp", "nursing home", "fair deal", "dental", "orthodontic", "ambulance", "therapy", "physio"] },
     { id: "business", name: "Business Query", keywords: ["business", "local enterprise office", "leo", "rates", "commercial rates", "shop", "start up", "startup", "enterprise", "trading", "licence", "license", "employer", "jobs", "employment", "small business", "grant for business"] },
@@ -177,7 +178,9 @@
     var items = [];
     FAQS.forEach(function (f) {
       var s = Math.max(phraseBonus(qNorm, f.label), bagScore(qTokens, f.words) * 0.97);
-      if (s >= 0.5) items.push({ type: "faq", label: f.label, cat: f.cat, score: s });
+      if (s >= 0.5) items.push(f.cat.href
+        ? { type: "link", label: f.label, href: f.cat.href, cat: f.cat, score: s }
+        : { type: "faq", label: f.label, cat: f.cat, score: s });
     });
     var perCat = CATEGORIES.map(function (c) {
       var s = Math.max(phraseBonus(qNorm, c.name.replace(/ Query$/, "")), bagScore(qTokens, c.words));
@@ -188,7 +191,10 @@
     items.forEach(function (it) {
       perCat.forEach(function (p) { if (p.cat === it.cat && it.score * 0.99 > p.score) p.score = it.score * 0.99; });
     });
-    perCat.forEach(function (p) { if (p.score >= 0.5) items.push(p); });
+    perCat.forEach(function (p) {
+      if (p.score < 0.5) return;
+      items.push(p.cat.href ? { type: "link", label: p.cat.label, href: p.cat.href, cat: p.cat, score: p.score } : p);
+    });
     items.sort(function (a, b) { return b.score - a.score || (a.type === "cat" ? -1 : 1); });
     // Keep only matches nearly as good as the best one.
     var top = items.length ? items[0].score : 0;
@@ -224,18 +230,23 @@
   var activeIndex = -1;
   var current = [];
 
-  // Topic tiles, led by a tile that opens the derelict home report.
+  // Topic tiles, led by tiles that open the separate forms: the derelict home
+  // report, then the Peace Commissioner request.
   CATEGORIES.forEach(function (c) {
+    if (c.href) return;
     var b = el("button", { type: "button", class: "cat", "aria-pressed": "false", "data-id": c.id, text: c.name });
     b.addEventListener("click", function () { chooseCategory(c, true); });
     grid.appendChild(b);
   });
+  var PEACE = byId("peace");
+  grid.insertBefore(el("a", { class: "cat cat-link cat-link-pc", href: PEACE.href, "data-id": PEACE.id, text: PEACE.tile }), grid.firstChild);
   grid.insertBefore(el("a", { class: "cat cat-link", href: DERELICT.href, text: "Derelict or empty home" }), grid.firstChild);
 
   // Popular questions
   var popular = $("#popular");
   ["Pothole or damaged road", "Applying for social housing", "Medical card application or renewal", "Getting documents signed or certified", "Streetlight not working"].forEach(function (label) {
     var f = FAQS.filter(function (x) { return x.label === label; })[0];
+    if (f.cat.href) { popular.appendChild(el("a", { href: f.cat.href, text: label })); return; }
     var chip = el("button", { type: "button", text: label });
     chip.addEventListener("click", function () {
       searchInput.value = label;
@@ -259,6 +270,7 @@
   }
 
   function chooseCategory(c, advance) {
+    if (c.href) { location.href = c.href; return; }
     state.category = c;
     setPressed(c);
     $("#category").value = c.name;
@@ -329,6 +341,11 @@
     if (DERELICT_RE.test(q)) {
       hideNote();
       showNote("For a derelict or empty home, please use the <a href=\"" + DERELICT.href + "\">derelict home report</a>. It lets you add the Eircode, a pin on the map and what state it is in.");
+      return;
+    }
+    if (best.length && best[0].cat.href && best[0].score >= 0.8) {
+      hideNote();
+      showNote("For this, please use the <a href=\"" + best[0].cat.href + "\">" + best[0].cat.tile + " form</a>. It asks what needs signing and when suits you, so Noel can arrange it.");
       return;
     }
     if (best.length && best[0].score >= 0.8 && (!best[1] || best[0].score - best[1].score >= 0.05)) {
